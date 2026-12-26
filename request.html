@@ -44,6 +44,12 @@ textarea.in{height:auto;min-height:110px;padding:10px 12px;resize:vertical}
 .num{font-size:26px;font-weight:600;direction:ltr;color:var(--accent)}
 a{color:var(--accent);text-decoration:none}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:16px;line-height:26px;cursor:pointer}
+.addph{width:84px;height:84px;border-radius:10px;border:1px dashed var(--accent);background:var(--surface-2);color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px var(--font);cursor:pointer}
+.addph svg{width:26px;height:26px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,6 +76,10 @@ a{color:var(--accent);text-decoration:none}
       <label><span data-t="address"></span><input class="in" name="address" autocomplete="street-address" maxlength="300"></label>
       <label><span data-t="category"></span><select class="in" name="category" id="cat"></select></label>
       <label><span data-t="desc"></span><textarea class="in" name="description" maxlength="2000" aria-describedby="err"></textarea></label>
+      <div><div style="font-size:14px;color:var(--ink-2);margin-bottom:6px"><span data-t="photos"></span> <span style="font-size:12px" data-t="photosHint"></span></div>
+        <div class="photos" id="photos"></div>
+        <input type="file" id="ph-in" accept="image/*" multiple hidden>
+      </div>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="err" id="err" role="alert" aria-live="polite"></div>
       <button class="btn" id="send" type="submit" data-t="send"></button>
@@ -101,13 +111,13 @@ ar:{name:'كهرباء الحلواني',sub:'نظام إدارة الصيانة
 individual:'فرد',company:'شركة',nameInd:'الاسم الكامل',nameCo:'اسم الشركة',phone:'رقم الهاتف',address:'العنوان',category:'نوع العمل',desc:'وصف المشكلة أو العمل المطلوب',
 send:'إرسال الطلب',sending:'جارٍ الإرسال…',companyNote:'سيُسجَّل هذا الطلب باسم شركتكم تلقائيًا.',
 errName:'اكتب الاسم.',errPhone:'اكتب رقم هاتف صحيح.',errDesc:'اكتب وصفًا قصيرًا للمشكلة.',errMany:'تم إرسال عدة طلبات من هذا الرقم مؤخرًا. اتصل بنا مباشرة من فضلك.',errGen:'تعذّر إرسال الطلب. تحقق من الإنترنت وحاول مرة أخرى.',
-doneTitle:'تم استلام طلبك',numLabel:'رقم الطلب',doneText:'سيتواصل معك فريقنا قريبًا على الرقم الذي أدخلته.',call:'للاستفسار:',again:'إرسال طلب آخر',lang:'עברית',
+doneTitle:'تم استلام طلبك',numLabel:'رقم الطلب',doneText:'سيتواصل معك فريقنا قريبًا على الرقم الذي أدخلته.',call:'للاستفسار:',again:'إرسال طلب آخر',lang:'עברית',photos:'صور العطل',photosHint:'(اختياري، حتى 3 صور)',addPhoto:'إضافة صورة',removePhoto:'حذف الصورة',errPhoto:'تعذّر رفع الصور. حاول مرة أخرى أو أرسل الطلب بدون صور.',uploading:'جارٍ رفع الصور…',
 cat:{fault:'عطل كهرباء',install:'تركيب',panel:'لوحات كهرباء',lighting:'إنارة',generator:'مولدات',inspection:'فحص دوري',other:'أخرى'}},
 he:{name:'חשמל חלואני',sub:'מערכת ניהול תחזוקה',title:'קריאת שירות חדשה',intro:'מלאו את הפרטים והצוות שלנו יחזור אליכם בהקדם.',
 individual:'פרטי',company:'חברה',nameInd:'שם מלא',nameCo:'שם החברה',phone:'מספר טלפון',address:'כתובת',category:'סוג העבודה',desc:'תיאור התקלה או העבודה הנדרשת',
 send:'שליחת הקריאה',sending:'שולח…',companyNote:'הקריאה תירשם אוטומטית על שם החברה שלכם.',
 errName:'יש לכתוב שם.',errPhone:'יש לכתוב מספר טלפון תקין.',errDesc:'יש לכתוב תיאור קצר של התקלה.',errMany:'נשלחו לאחרונה כמה קריאות מהמספר הזה. אנא התקשרו אלינו ישירות.',errGen:'שליחת הקריאה נכשלה. בדקו את האינטרנט ונסו שוב.',
-doneTitle:'הקריאה התקבלה',numLabel:'מספר קריאה',doneText:'הצוות שלנו יחזור אליכם בהקדם למספר שהזנתם.',call:'לבירורים:',again:'שליחת קריאה נוספת',lang:'العربية',
+doneTitle:'הקריאה התקבלה',numLabel:'מספר קריאה',doneText:'הצוות שלנו יחזור אליכם בהקדם למספר שהזנתם.',call:'לבירורים:',again:'שליחת קריאה נוספת',lang:'العربية',photos:'תמונות התקלה',photosHint:'(רשות, עד 3 תמונות)',addPhoto:'הוספת תמונה',removePhoto:'מחיקת התמונה',errPhoto:'העלאת התמונות נכשלה. נסו שוב או שלחו בלי תמונות.',uploading:'מעלה תמונות…',
 cat:{fault:'תקלת חשמל',install:'התקנה',panel:'לוחות חשמל',lighting:'תאורה',generator:'גנרטורים',inspection:'בדיקה תקופתית',other:'אחר'}}
 };
 var CATS=['fault','install','panel','lighting','generator','inspection','other'];
@@ -116,6 +126,54 @@ if(!T[lang])lang='ar';
 var company=null;try{var c=new URLSearchParams(location.search).get('c');if(c&&/^[0-9a-f-]{36}$/i.test(c))company=c}catch(e){}
 
 var f=document.getElementById('f'),err=document.getElementById('err'),btn=document.getElementById('send');
+var PH=[];
+function uid(){try{return crypto.randomUUID()}catch(e){return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,function(){return (Math.random()*16|0).toString(16)})}}
+function shrink(file){
+  return new Promise(function(res){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var m=1600,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,m/Math.max(w,h));
+      var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      c.toBlob(function(b){res(b)},'image/jpeg',0.8);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);res(null)};
+    img.src=url;
+  });
+}
+function drawPhotos(){
+  var L=T[lang],box=document.getElementById('photos');box.innerHTML='';
+  PH.forEach(function(p,i){
+    var d=document.createElement('div');d.className='ph';
+    var im=document.createElement('img');im.src=p.url;im.alt='';d.appendChild(im);
+    var b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label',L.removePhoto);
+    b.onclick=function(){URL.revokeObjectURL(p.url);PH.splice(i,1);drawPhotos()};d.appendChild(b);box.appendChild(d);
+  });
+  if(PH.length<3){
+    var a=document.createElement('button');a.type='button';a.className='addph';
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    var sp=document.createElement('span');sp.textContent=L.addPhoto;a.appendChild(sp);
+    a.onclick=function(){document.getElementById('ph-in').click()};box.appendChild(a);
+  }
+}
+document.getElementById('ph-in').addEventListener('change',async function(e){
+  var files=[].slice.call(e.target.files||[]);e.target.value='';
+  for(var i=0;i<files.length&&PH.length<3;i++){
+    var b=await shrink(files[i]);if(b)PH.push({blob:b,url:URL.createObjectURL(b)});
+  }
+  drawPhotos();
+});
+async function uploadPhotos(){
+  var paths=[];
+  for(var i=0;i<PH.length;i++){
+    var p='qr/'+uid()+'.jpg';
+    var r=await sb.storage.from('request-photos').upload(p,PH[i].blob,{contentType:'image/jpeg',upsert:false});
+    if(r.error)throw new Error('photo');
+    paths.push(p);
+  }
+  return paths;
+}
+
 function ctype(){var r=f.querySelector('[name="ctype"]:checked');return r?r.value:'individual'}
 function paint(){
   var L=T[lang];
@@ -129,11 +187,12 @@ function paint(){
   document.getElementById('company-note').hidden=!company;
   document.getElementById('who').hidden=!!company;
   document.getElementById('name-wrap').hidden=!!company;
+  drawPhotos();
 }
 f.addEventListener('change',function(e){if(e.target.name==='ctype')paint()});
 f.addEventListener('input',function(){err.textContent=''});
 document.getElementById('lang').addEventListener('click',function(){lang=lang==='ar'?'he':'ar';try{localStorage.setItem('helwani.lang',lang)}catch(e){}paint()});
-document.getElementById('again').addEventListener('click',function(){f.reset();document.getElementById('done-card').hidden=true;document.getElementById('form-card').hidden=false;paint();window.scrollTo(0,0)});
+document.getElementById('again').addEventListener('click',function(){f.reset();PH.forEach(function(p){URL.revokeObjectURL(p.url)});PH=[];document.getElementById('done-card').hidden=true;document.getElementById('form-card').hidden=false;paint();window.scrollTo(0,0)});
 
 f.addEventListener('submit',async function(e){
   e.preventDefault();
@@ -143,9 +202,12 @@ f.addEventListener('submit',async function(e){
   if(phone.replace(/[^0-9]/g,'').length<9){err.textContent=L.errPhone;f.elements.phone.focus();return}
   if(desc.length<3){err.textContent=L.errDesc;f.elements.description.focus();return}
   if(!sb){err.textContent=L.errGen;return}
-  btn.disabled=true;btn.textContent=L.sending;
+  btn.disabled=true;btn.textContent=PH.length?L.uploading:L.sending;
+  var photos=[];
   try{
-    var r=await sb.rpc('submit_public_request',{p_name:name,p_phone:phone,p_address:v('address'),p_category:v('category'),p_description:desc,p_company:company,p_website:v('website')});
+    try{photos=await uploadPhotos()}catch(pe){err.textContent=L.errPhoto;btn.disabled=false;btn.textContent=L.send;return}
+    btn.textContent=L.sending;
+    var r=await sb.rpc('submit_public_request',{p_name:name,p_phone:phone,p_address:v('address'),p_category:v('category'),p_description:desc,p_company:company,p_website:v('website'),p_type:company?'company':ctype(),p_photos:photos.length?photos:null});
     if(r.error)throw r.error;
     document.getElementById('num').textContent=r.data||'';
     document.getElementById('num-wrap').hidden=!r.data;

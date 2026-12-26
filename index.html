@@ -251,6 +251,9 @@ table.rp td.n{font-variant-numeric:tabular-nums}
 .qr-wrap canvas{width:min(320px,100%);height:auto;border-radius:14px;border:1px solid var(--line)}
 .qr-link{font-size:12px;color:var(--ink-2);direction:ltr;word-break:break-all;text-align:center}
 .qr-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.rphotos{display:flex;gap:8px;flex-wrap:wrap}
+.rph{display:block;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.rph img{width:100%;height:100%;object-fit:cover;display:block}
 #qr-src{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -312,7 +315,7 @@ ar:{
 'col.assigned':'المعاملات المسندة','col.done':'المكتملة','col.cancelled':'الملغاة','col.open':'المفتوحة حالياً','col.rate':'نسبة الإنجاز','col.avgDays':'متوسط أيام الإنجاز',
 'col.reqs':'عدد المعاملات','col.contract':'العقد','col.cend':'نهاية العقد','col.left':'الأيام المتبقية','col.state':'الحالة','col.month':'الشهر','col.new':'معاملات جديدة','col.urgent':'عاجلة',
 'rp.byCat':'حسب نوع العمل','rp.activeValue':'قيمة العقود السارية','rp.activeN':'العقود السارية','rp.expN':'عقود تنتهي قريباً',
-'qr.btn':'باركود الطلبات','qr.title':'باركود طلب صيانة','qr.sub':'أرسل هذا الباركود أو اطبعه. من يمسحه يفتح نموذج طلب، والطلب يظهر هنا فورًا.','qr.company':'باركود الشركة','qr.subCo':'باركود خاص بهذه الشركة: الطلبات تُسجَّل باسمها تلقائيًا.',
+'req.photos':'صور العطل','rt.new':'وصل طلب جديد {n}','qr.btn':'باركود الطلبات','qr.title':'باركود طلب صيانة','qr.sub':'أرسل هذا الباركود أو اطبعه. من يمسحه يفتح نموذج طلب، والطلب يظهر هنا فورًا.','qr.company':'باركود الشركة','qr.subCo':'باركود خاص بهذه الشركة: الطلبات تُسجَّل باسمها تلقائيًا.',
 'qr.download':'تنزيل الصورة','qr.share':'مشاركة','qr.copy':'نسخ الرابط','qr.copied':'تم نسخ الرابط','qr.badge':'من الباركود','qr.noLib':'تعذّر تحميل مكتبة الباركود. تحقق من الإنترنت.','qr.scan':'امسح الباركود لطلب صيانة','qr.card':'طلب صيانة','qr.msg':'لطلب صيانة من كهرباء الحلواني عبّئ النموذج هنا:',
 'lang.other':'עברית'
 },
@@ -355,7 +358,7 @@ he:{
 'col.assigned':'קריאות שהוקצו','col.done':'הושלמו','col.cancelled':'בוטלו','col.open':'פתוחות כעת','col.rate':'אחוז השלמה','col.avgDays':'ממוצע ימים לסיום',
 'col.reqs':'מספר קריאות','col.contract':'חוזה','col.cend':'סיום חוזה','col.left':'ימים שנותרו','col.state':'סטטוס','col.month':'חודש','col.new':'קריאות חדשות','col.urgent':'דחופות',
 'rp.byCat':'לפי סוג עבודה','rp.activeValue':'ערך חוזים בתוקף','rp.activeN':'חוזים בתוקף','rp.expN':'חוזים שעומדים לפוג',
-'qr.btn':'ברקוד קריאות','qr.title':'ברקוד לקריאת שירות','qr.sub':'שלחו או הדפיסו את הברקוד. מי שסורק אותו פותח טופס קריאה, והקריאה מופיעה כאן מיד.','qr.company':'ברקוד החברה','qr.subCo':'ברקוד ייעודי לחברה זו: הקריאות נרשמות על שמה אוטומטית.',
+'req.photos':'תמונות התקלה','rt.new':'התקבלה קריאה חדשה {n}','qr.btn':'ברקוד קריאות','qr.title':'ברקוד לקריאת שירות','qr.sub':'שלחו או הדפיסו את הברקוד. מי שסורק אותו פותח טופס קריאה, והקריאה מופיעה כאן מיד.','qr.company':'ברקוד החברה','qr.subCo':'ברקוד ייעודי לחברה זו: הקריאות נרשמות על שמה אוטומטית.',
 'qr.download':'הורדת תמונה','qr.share':'שיתוף','qr.copy':'העתקת קישור','qr.copied':'הקישור הועתק','qr.badge':'מהברקוד','qr.noLib':'טעינת ספריית הברקוד נכשלה. בדקו את האינטרנט.','qr.scan':'סרקו את הברקוד לקריאת שירות','qr.card':'קריאת שירות','qr.msg':'לקריאת שירות מחשמל חלואני מלאו את הטופס כאן:',
 'lang.other':'العربية'
 }};
@@ -837,7 +840,7 @@ function reqBody(r,isNew){
    (isNew?'':fld(t('req.statusField'),sel('status',STAT,r.status,function(x){return t('st.'+x)}),'full'))+
    fld(t('req.desc'),'<textarea class="in" name="description">'+esc(r.description)+'</textarea>','full')+
    '</div>'+
-   (isNew?'':'<h3 class="sub">'+esc(t('req.log'))+'</h3><ul class="log" id="logbox"><li class="muted">'+esc(t('loading'))+'</li></ul>'+
+   (isNew?'':'<div id="photo-box"></div><h3 class="sub">'+esc(t('req.log'))+'</h3><ul class="log" id="logbox"><li class="muted">'+esc(t('loading'))+'</li></ul>'+
    '<div class="noteform"><input class="in" id="note-in" placeholder="'+esc(t('req.noteHint'))+'"><button class="btn" type="button" data-a="add-note">'+esc(t('add'))+'</button></div>')+
    '<div class="err" id="form-err" role="alert"></div>';
 }
@@ -852,7 +855,7 @@ function techBody(r){
    '<dt>'+esc(t('req.sched'))+'</dt><dd>'+esc(r.scheduled_date?fmtDate(r.scheduled_date):t('req.noSched'))+'</dd>'+
    '<dt>'+esc(t('req.desc'))+'</dt><dd>'+esc(r.description)+'</dd></dl>'+
    '<div class="fg">'+fld(t('req.statusField'),sel('status',sts,r.status,function(x){return t('st.'+x)}),'full')+'</div>'+
-   '<h3 class="sub">'+esc(t('req.log'))+'</h3><ul class="log" id="logbox"><li class="muted">'+esc(t('loading'))+'</li></ul>'+
+   '<div id="photo-box"></div><h3 class="sub">'+esc(t('req.log'))+'</h3><ul class="log" id="logbox"><li class="muted">'+esc(t('loading'))+'</li></ul>'+
    '<div class="noteform"><input class="in" id="note-in" placeholder="'+esc(t('req.noteHint'))+'"><button class="btn" type="button" data-a="add-note">'+esc(t('add'))+'</button></div>'+
    '<div class="err" id="form-err" role="alert"></div>';
 }
@@ -915,7 +918,7 @@ function openModal(kind,id,pre){
     '<div class="mb">'+body+'</div><div class="mf">'+foot+'</div></div></div>';
   if(kind==='req')syncType();
   if(ro){var dis=document.querySelectorAll('#modal .mb input,#modal .mb select,#modal .mb textarea');for(var di=0;di<dis.length;di++)dis[di].disabled=true}
-  if(!isNew&&(kind==='req'||kind==='treq'))refreshLog();
+  if(!isNew&&(kind==='req'||kind==='treq')){refreshLog();loadPhotos(rec)}
   var first=document.querySelector('#modal .mb input:not([type=radio]),#modal .mb select');
   if(first&&first.focus&&isNew)try{first.focus()}catch(e){}
 }
@@ -1006,6 +1009,43 @@ async function addNote(){
   }catch(e){fail(t('err.generic',{m:errMsg(e)}))}
 }
 
+/* ====================== صور الطلب ====================== */
+async function loadPhotos(rec){
+  var box=document.getElementById('photo-box');
+  if(!box||!rec||!rec.photos||!rec.photos.length)return;
+  box.innerHTML='<h3 class="sub">'+esc(t('req.photos'))+'</h3><p class="muted">'+esc(t('loading'))+'</p>';
+  try{
+    var r=await sb.storage.from('request-photos').createSignedUrls(rec.photos,3600);
+    if(r.error)throw r.error;
+    var html=(r.data||[]).filter(function(x){return x&&x.signedUrl}).map(function(x){
+      return '<a class="rph" href="'+esc(x.signedUrl)+'" target="_blank" rel="noopener"><img src="'+esc(x.signedUrl)+'" alt="'+esc(t('req.photos'))+'"></a>';
+    }).join('');
+    box.innerHTML='<h3 class="sub">'+esc(t('req.photos'))+'</h3><div class="rphotos">'+html+'</div>';
+  }catch(e){box.innerHTML='<h3 class="sub">'+esc(t('req.photos'))+'</h3><p class="muted">'+esc(errMsg(e))+'</p>'}
+}
+
+/* ====================== تنبيه فوري ====================== */
+var RT=null;
+function beep(){
+  try{
+    var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+    var a=new A(),o=a.createOscillator(),g=a.createGain();
+    o.type='sine';o.frequency.value=880;o.connect(g);g.connect(a.destination);
+    g.gain.setValueAtTime(0.25,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.7);
+    o.start();o.stop(a.currentTime+0.7);
+  }catch(e){}
+}
+function startRealtime(){
+  if(RT||!sb)return;
+  RT=sb.channel('requests-new').on('postgres_changes',{event:'INSERT',schema:'public',table:'requests'},async function(p){
+    try{await loadAll()}catch(e){}
+    if(S.role==='staff'&&!M)render();
+    toast(t('rt.new',{n:(p&&p.new&&p.new.number)||''}));
+    beep();
+  }).subscribe();
+}
+function stopRealtime(){if(RT){try{sb.removeChannel(RT)}catch(e){}RT=null}}
+
 /* ====================== باركود الطلبات ====================== */
 function qrUrl(companyId){
   var base=location.href.split('#')[0].split('?')[0];
@@ -1089,7 +1129,7 @@ async function enter(session){
     S.role=!S.me?'company':((S.me.role==='admin'||S.me.role==='supervisor')?'staff':'tech');
     await loadAll();
   }catch(e){renderFatal(t('err.load',{m:errMsg(e)}));return}
-  if(S.role==='staff'){shell();render()}
+  if(S.role==='staff'){shell();render();startRealtime()}
   else if(S.role==='tech')renderTech();
   else renderCompany();
 }
@@ -1104,6 +1144,7 @@ async function doLogin(){
   }catch(e){btn.disabled=false;err.textContent=t('err.generic',{m:errMsg(e)})}
 }
 async function doLogout(){
+  stopRealtime();
   try{await sb.auth.signOut()}catch(e){}
   S.D={companies:[],employees:[],contracts:[],requests:[]};
   closeModal();renderLogin();
